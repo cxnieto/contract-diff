@@ -46,7 +46,14 @@ This set was written by me with the same rules in mind, so a perfect score says 
 
 **Hand-written hard cases** (`evals/hard_cases.py`, runs in CI): 11 of 11 pass, among them a clause split in two, a deadline moved to another clause, heavy rewording with the same meaning, a duty moved from one party to the other and an amount whose words and digits disagree. One case failed when I wrote it: "tendrá la obligación de" was not read as a duty, so a harmless synonym was flagged. It is in the duty list now.
 
-**Summary with real models** (`evals/llm_summary.py`, GitHub Actions on Ollama): results pending.
+**Summary with real models** (`evals/llm_summary.py`, GitHub Actions on Ollama, 10 contract pairs):
+
+| Model | Summary lines kept | Dropped by the check |
+|---|---:|---:|
+| qwen2.5 7B | 23 | 1 |
+| qwen2.5 1.5B | 18 | 44 |
+
+The small model mostly put the right change under the wrong clause: the rent increase of clause *segunda* labeled as *[Primera]*. Without the check those lines would read as true. The 7B lines that survived were correct when I read them, but nothing checks whether a line describes its clause well, only that the clause and the numbers exist.
 
 ## Limits
 
