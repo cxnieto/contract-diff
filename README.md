@@ -1,0 +1,69 @@
+# contract-diff
+
+Compares two versions of a contract and tells you what changed where it matters: money, percentages, dates, deadlines, who has to do what, and clauses that were added, removed or moved. Spanish first (Panama), English works too.
+
+![Report for the example lease](docs/report.png)
+
+A plain text diff of two contracts is mostly noise. Renumber the clauses and every line changes. Change "deberá" to "podrá" and it is one word in a sea of red. contract-diff pairs the clauses first, then compares the facts inside each pair.
+
+```
+pip install -e .
+contract-diff old.pdf new.docx -o changes.html
+```
+
+Reads `.pdf` (with a text layer), `.docx` and `.txt`. Writes HTML, Markdown or JSON. `--fail-on high` exits with 1 if anything needs review, so it can guard a folder of templates in CI.
+
+## What it flags
+
+| Level | When |
+|---|---|
+| Revisar (review) | an amount, percentage, date or deadline changed; a duty became a permission or a ban; a "no" appeared or disappeared; a duty moved to the other party; renewal, penalty, liability, exclusivity or jurisdiction terms appeared or went away; a clause with money or those terms was added or removed; the amount in words does not match the amount in digits |
+| Atención | other clauses added or removed; termination, confidentiality or interest terms changed |
+| Menor | only the wording changed, or a clause was renumbered or moved |
+
+Every change shows the clause before and after with the exact words struck out and added.
+
+## How it works
+
+1. **Split** each version into clauses by its own headings: `CLÁUSULA QUINTA`, `SÉPTIMA:`, `Artículo 5`, `5.2`, `Section 3`. With no headings it falls back to paragraphs.
+2. **Pair** clauses: identical text first, then same title, then the most similar text (word-level similarity above 0.45). What is left over was added or removed. Pairs that left the longest run in the original order were moved.
+3. **Extract facts** from each clause with rules: amounts (`B/. 1,500.00`, `1.500,00`, `$2,000`), percentages, dates in three formats, deadlines (`treinta (30) días hábiles`), duties (`deberá`, `podrá`, `no podrá`, `shall`), the party in capitals that holds each duty, negations and topics.
+4. **Check** amounts written in words against the digits beside them: `MIL SEISCIENTOS BALBOAS (B/. 1,500.00)` is flagged even if nothing else changed.
+5. **Summarize (optional).** `--summary` asks a local model through Ollama for 3 to 6 plain bullets. Each bullet must name a clause that changed and may only use numbers that appear in that clause. Lines that fail are dropped, not shown.
+
+No step needs a network or a model. The summary is the only part that uses one, and it runs locally.
+
+## Results
+
+**Planted changes** (`evals/run_evals.py`, runs in CI): 120 contract pairs. Each pair gets one change that must be caught (new amount, percentage, date, deadline, duty, negation, renewal, added clause or removed clause) and, in 94 of them, noise that must not be flagged (extra spaces and line breaks, all clauses renumbered, two clauses swapped, a synonym).
+
+| | |
+|---|---:|
+| Material changes caught, on the right clause, with the right reason | 120 of 120 |
+| Changes flagged for review that were only noise | 0 |
+
+This set was written by me with the same rules in mind, so a perfect score says the rules do what I meant, not that they cover real contracts. Its first run caught 84 of 120: accented headings such as `SÉPTIMA` were not recognized and swallowed the next clause.
+
+**Hand-written hard cases** (`evals/hard_cases.py`, runs in CI): 11 of 11 pass, among them a clause split in two, a deadline moved to another clause, heavy rewording with the same meaning, a duty moved from one party to the other and an amount whose words and digits disagree. One case failed when I wrote it: "tendrá la obligación de" was not read as a duty, so a harmless synonym was flagged. It is in the duty list now.
+
+**Summary with real models** (`evals/llm_summary.py`, GitHub Actions on Ollama): results pending.
+
+## Limits
+
+- Rules, not understanding. "Within a reasonable time" replacing "within 30 days" shows up as a removed deadline, but the tool cannot say whether the new text is better or worse for you.
+- It does not say which side a change favors. That depends on who you are.
+- Scanned PDFs need OCR first.
+- Parties are found by the usual capitalized defined terms (`EL ARRENDATARIO`). Contracts that use plain names miss the "duty moved to the other party" check.
+- It supports a lawyer's reading. It is not legal advice.
+
+## Development
+
+```
+pip install -e ".[dev]"
+ruff check . && ruff format --check . && pytest -q
+python evals/run_evals.py && python evals/hard_cases.py
+```
+
+## License
+
+MIT

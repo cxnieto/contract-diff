@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "contract-diff"
+version = "0.1.0"
+description = "Compare two versions of a contract and show what changed in money, dates and obligations"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["pypdf>=4", "python-docx>=1.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+contract-diff = "contract_diff.cli:main"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

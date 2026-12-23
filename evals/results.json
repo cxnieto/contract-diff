@@ -1,0 +1,19 @@
+{
+ "pairs": 120,
+ "caught": 120,
+ "recall": 1.0,
+ "false_review_flags": 0,
+ "pairs_with_cosmetic_noise": 94,
+ "by_kind": {
+  "Deberes": "12/12",
+  "Fecha": "12/12",
+  "Monto": "8/8",
+  "Negaciones": "16/16",
+  "Plazo": "15/15",
+  "Porcentaje": "13/13",
+  "Tema nuevo": "10/10",
+  "added": "19/19",
+  "removed": "15/15"
+ },
+ "misses": []
+}
