@@ -49,7 +49,7 @@ def summarize(changes: list[Change], model: str = "qwen2.5:7b", host: str = "htt
             "model": model,
             "prompt": PROMPT.format(changes="\n".join(_describe(c) for c in material)),
             "stream": False,
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_predict": 400},
         }
     ).encode()
     req = urllib.request.Request(f"{host}/api/generate", body, {"Content-Type": "application/json"})

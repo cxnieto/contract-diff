@@ -23,13 +23,17 @@ for _ in range(9):
     material(r, new)
     new, numbered, _ = cosmetic(r, new)
     pairs.append((render(base), render(new, numbered)))
-kept_total = dropped_total = 0
+kept_total = dropped_total = errors = 0
 samples = []
 for old, new in pairs:
-    kept, dropped = summarize(compare(old, new), model)
+    try:
+        kept, dropped = summarize(compare(old, new), model)
+    except OSError:
+        errors += 1
+        continue
     kept_total += len(kept)
     dropped_total += len(dropped)
     samples.append({"kept": kept, "dropped": dropped})
-result = {"model": model, "pairs": len(pairs), "kept": kept_total, "dropped": dropped_total}
+result = {"model": model, "pairs": len(pairs), "kept": kept_total, "dropped": dropped_total, "timeouts": errors}
 print("RESULT " + json.dumps(result, ensure_ascii=False))
 print("SAMPLES " + json.dumps(samples[:3], ensure_ascii=False))
