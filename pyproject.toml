@@ -12,10 +12,14 @@ license = "MIT"
 dependencies = ["pypdf>=4", "python-docx>=1.1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+scans = ["legible @ git+https://github.com/cxnieto/legible"]
+dev = ["pytest>=8", "ruff>=0.6", "pillow>=11"]
 
 [project.scripts]
 contract-diff = "contract_diff.cli:main"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.ruff]
 line-length = 120

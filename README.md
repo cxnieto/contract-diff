@@ -11,7 +11,7 @@ pip install -e .
 contract-diff old.pdf new.docx -o changes.html
 ```
 
-Reads `.pdf` (with a text layer), `.docx` and `.txt`. Writes HTML, Markdown or JSON. `--fail-on high` exits with 1 if anything needs review, so it can guard a folder of templates in CI.
+Reads `.pdf`, `.docx` and `.txt`. With `pip install -e ".[scans]"` it also reads scans and photos, through [legible](https://github.com/cxnieto/legible): what came back signed can be compared with what was sent. Writes HTML, Markdown or JSON. `--fail-on high` exits with 1 if anything needs review, so it can guard a folder of templates in CI.
 
 ## What it flags
 
@@ -44,6 +44,15 @@ No step needs a network or a model. The summary is the only part that uses one, 
 
 This set was written by me with the same rules in mind, so a perfect score says the rules do what I meant, not that they cover real contracts. Its first run caught 84 of 120: accented headings such as `SÉPTIMA` were not recognized and swallowed the next clause.
 
+**The same test on paper** (`evals/scans.py`): 40 pairs in which the new version is printed and scanned, a little crooked and blurry.
+
+| | |
+|---|---:|
+| Material changes caught | 40 of 40 |
+| Changes flagged for review that were only noise | 2 |
+
+The first run had 34 false alarms. Some were words that the reader had joined, "30días". Most were a mistake of this project that had nothing to do with scans: a line that started with "30 días" was taken for the heading of a clause 30. The scans are made by a program, with one font.
+
 **Hand-written hard cases** (`evals/hard_cases.py`, runs in CI): 11 of 11 pass, among them a clause split in two, a deadline moved to another clause, heavy rewording with the same meaning, a duty moved from one party to the other and an amount whose words and digits disagree. One case failed when I wrote it: "tendrá la obligación de" was not read as a duty, so a harmless synonym was flagged. It is in the duty list now.
 
 **Summary with real models** (`evals/llm_summary.py`, GitHub Actions on Ollama, 10 contract pairs):
@@ -59,7 +68,7 @@ The small model mostly put the right change under the wrong clause: the rent inc
 
 - Rules, not understanding. "Within a reasonable time" replacing "within 30 days" shows up as a removed deadline, but the tool cannot say whether the new text is better or worse for you.
 - It does not say which side a change favors. That depends on who you are.
-- Scanned PDFs need OCR first.
+- A scan can have a number read wrong. The program warns about it, and refuses a scan that it reads badly, but compare the amounts with the paper.
 - Parties are found by the usual capitalized defined terms (`EL ARRENDATARIO`). Contracts that use plain names miss the "duty moved to the other party" check.
 - It supports a lawyer's reading. It is not legal advice.
 

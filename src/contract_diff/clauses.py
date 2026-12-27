@@ -54,6 +54,9 @@ def split_clauses(text: str) -> list[Clause]:
     number, title = "0", "Preámbulo"
     for line in lines:
         m = HEADING.match(strip_accents(line))
+        # The pattern ignores capitals, so "30 días" at the start of a line looked like the heading of a clause 30.
+        if m and m.group("num") and not line[m.end() : m.end() + 1].isupper():
+            m = None
         if m and (m.group("word") or m.group("ord") or m.group("num")):
             body = " ".join(" ".join(current).split())
             if body:

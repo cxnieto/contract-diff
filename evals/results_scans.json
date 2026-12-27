@@ -1,0 +1,20 @@
+{
+ "pairs": 40,
+ "caught": 40,
+ "false_review_flags": 2,
+ "wrong": [
+  [
+   "quinta DURACIÓN",
+   [
+    "Fecha quitado: 2026-03-18"
+   ]
+  ],
+  [
+   "6 DEPÓSITO",
+   [
+    "Deberes: ninguna → prohibición (no podrá)",
+    "Negaciones: 0 → 3. Revisa si el sentido se invirtió"
+   ]
+  ]
+ ]
+}

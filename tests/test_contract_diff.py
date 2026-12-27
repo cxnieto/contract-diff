@@ -3,11 +3,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from docx import Document
 
 from contract_diff.clauses import split_clauses
 from contract_diff.cli import main
 from contract_diff.compare import compare
+from contract_diff.extract import read_text
 from contract_diff.facts import extract, to_number
 from contract_diff.llm import verify
 from contract_diff.numwords import mismatches, words_to_number
@@ -106,3 +108,41 @@ def test_cli_bad_file(tmp_path, capsys):
 def test_module_runs():
     out = subprocess.run([sys.executable, "-m", "contract_diff.cli", "-h"], capture_output=True, text=True)
     assert out.returncode == 0
+
+
+def test_a_line_that_starts_with_a_period_is_not_a_clause():
+    old = "1. PAGO. Paga cada mes.\n2. FIN. Se termina con aviso escrito de\n30 días.\n3. LEY. Panamá."
+    new = old.replace("de\n30 días", "de 30 días")
+    assert compare(old, new) == []
+    assert [c.number for c in split_clauses(old)] == ["1", "2", "3"]
+
+
+def test_a_scan_says_what_it_needs(tmp_path, monkeypatch):
+    from PIL import Image
+
+    Image.new("RGB", (400, 500), "white").save(tmp_path / "scan.pdf")
+    monkeypatch.setitem(sys.modules, "legible", None)
+    with pytest.raises(ValueError, match=r"contract-diff\[scans\]"):
+        read_text(tmp_path / "scan.pdf")
+
+
+def test_reads_a_scan(tmp_path):
+    pytest.importorskip("legible")
+    from PIL import Image, ImageDraw, ImageFont
+
+    image = Image.new("RGB", (1240, 700), "white")
+    lines = ["1. CANON. Debe pagar B/. 950.00 al mes.", "2. PLAZO. El contrato dura 24 meses.", "3. LEY. Tribunales."]
+    for i, line in enumerate(lines):
+        ImageDraw.Draw(image).text((90, 100 + i * 90), line, font=ImageFont.load_default(34), fill="black")
+    image.save(tmp_path / "scan.pdf", resolution=150)
+    found = compare("\n".join(lines).replace("950", "850"), read_text(tmp_path / "scan.pdf"))
+    assert [c.notes for c in found] == [["Monto: B/. 850 → B/. 950 (+12%)"]]
+
+
+def test_a_blank_scan_is_not_compared(tmp_path):
+    pytest.importorskip("legible")
+    from PIL import Image
+
+    Image.new("RGB", (800, 900), "white").save(tmp_path / "scan.png")
+    with pytest.raises(ValueError, match="can't be read"):
+        read_text(tmp_path / "scan.png")
