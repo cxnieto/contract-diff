@@ -1,38 +1,40 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cambios: lease_v1.txt → lease_v2.txt</title><style>:root{--bg:#0a0f1e;--card:#111a2e;--text:#e6f1ff;--dim:#8892b0;--mint:#64ffda;--red:#ff6b81;--amber:#ffc56b}
+<title>7 cláusulas por revisar: lease_v1.txt y lease_v2.txt</title><style>:root{--ink:#1b1b1f;--dim:#5d606b;--line:#cfd2da;--desk:#dfe3ea;--red:#b3261e;--new:#0b6e4f;--amber:#8a5a00}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:900px;margin:0 auto;padding:2rem 1.2rem 4rem}
-h1{font-size:1.6rem;margin:0 0 .3rem}
-.muted{color:var(--dim);font-size:.9rem}
-.counts{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0 2rem}
-.counts span{padding:.3rem .8rem;border-radius:999px;border:1px solid #233;font-size:.9rem}
-.card{background:var(--card);border:1px solid #1d2a44;border-left:4px solid var(--dim);border-radius:12px;padding:1rem 1.2rem;margin:0 0 1rem}
-.card.high{border-left-color:var(--red)}
-.card.medium{border-left-color:var(--amber)}
-header{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-h2{font-size:1.05rem;margin:0}
-.badge{font:600 .72rem/1 ui-monospace,monospace;text-transform:uppercase;padding:.3rem .5rem;border-radius:6px;background:#1d2a44}
-.high .badge{color:var(--red)}
-.medium .badge{color:var(--amber)}
-.low .badge{color:var(--dim)}
-.kind{color:var(--dim);font-size:.85rem}
-ul{margin:.6rem 0;padding-left:1.2rem}
-.text{color:#c8d3f5;font-size:.93rem;background:#0d1426;padding:.7rem .9rem;border-radius:8px}
-del{color:var(--red);text-decoration:line-through}
-ins{color:var(--mint);text-decoration:none;background:rgba(100,255,218,.1)}
-.summary{border:1px solid var(--mint);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem}
-footer{margin-top:2rem;color:var(--dim);font-size:.85rem}
-@media print{body{background:#fff;color:#000}
-.card,.text{background:#fff;color:#000;border-color:#999}
-ins{color:#006b50}
-del{color:#b00020}
-}
-
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:2.4rem 1.1rem 4rem}
+h1{font-size:clamp(1.6rem,4.6vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.muted{color:var(--dim);margin:.4rem 0 0}
+.key{margin:1.2rem 0 1.6rem;color:var(--dim)}
+.paper{background:#fff;box-shadow:0 1px 2px #0002,0 14px 34px #28334a1f}
+.clause{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr)}
+.clause+.clause{border-top:1px solid var(--line)}
+.margin{padding:1.3rem 1.2rem;border-right:2px solid #e8a7a2;border-left:6px solid var(--c)}
+.high{--c:var(--red)}.medium{--c:#d99a1c}.low{--c:var(--line)}
+.margin strong{color:var(--c);display:block}
+.medium .margin strong{color:var(--amber)}.low .margin strong{color:var(--dim)}
+.margin ul{margin:.3rem 0 0;padding:0;list-style:none;font-size:.98rem}
+.margin li+li{margin-top:.45rem}
+.body{padding:1.3rem 1.6rem}
+h2{font-size:1.02rem;margin:0 0 .4rem}
+.text{margin:0;font:1.08rem/1.7 Georgia,"Times New Roman",serif;overflow-wrap:break-word}
+del{color:var(--red);text-decoration-thickness:1.5px}
+ins{color:var(--new);font-weight:700;text-decoration-thickness:1.5px;text-underline-offset:4px}
+del+ins{margin-left:.25em}
+.gone .text{color:var(--red);text-decoration:line-through}
+.fresh .text{color:var(--new)}
+.summary{padding:1.3rem 1.6rem;border-bottom:1px solid var(--line)}
+.summary ul{margin:.6rem 0 0;padding-left:1.2rem}
+.none{padding:2rem 1.6rem;margin:0}
+footer{margin-top:1.6rem;color:var(--dim)}
+@media (max-width:680px){.clause{grid-template-columns:1fr}.margin{border-right:0;padding-bottom:.2rem}.body{border-left:6px solid var(--c);padding:.9rem 1.2rem 1.3rem}}
+@media print{body{background:#fff;font-size:11pt}.paper{box-shadow:none}main{padding:0}.clause{break-inside:avoid}}
 </style></head><body><main>
-<h1>lease_v1.txt → lease_v2.txt</h1>
-<p class=muted>Generado el 23/12/2026 con contract-diff</p>
-<div class=counts><span>8 para revisar</span><span>0 de atención</span><span>2 menores</span></div>
-<article class="card high"><header><span class="badge">Revisar</span><span class=kind>Modificada</span><h2>Cláusula segunda CANON</h2></header><ul><li>Monto: B/. 1,500 → B/. 1,650 (+10%)</li></ul><p class="text">SEGUNDA: CANON. EL ARRENDATARIO deberá pagar MIL QUINIENTOS BALBOAS CON 00/100 (B/. <del>1,500.00)</del><ins>1,650.00)</ins> mensuales, dentro de los primeros cinco (5) días de cada mes.</p></article><article class="card high"><header><span class="badge">Revisar</span><span class=kind>Incoherente</span><h2>Cláusula segunda CANON</h2></header><ul><li>El monto en letras (1,500) no coincide con el número (1,650.00)</li></ul><p class="text">SEGUNDA: CANON. EL ARRENDATARIO deberá pagar MIL QUINIENTOS BALBOAS CON 00/100 (B/. 1,650.00) mensuales, dentro de los primeros cinco (5) días de cada mes.</p></article><article class="card high"><header><span class="badge">Revisar</span><span class=kind>Modificada</span><h2>Cláusula tercera RECARGO</h2></header><ul><li>Porcentaje: 5% → 10% (+100%)</li></ul><p class="text">TERCERA: RECARGO. Todo atraso en el pago causará un recargo del <del>5%</del><ins>10%</ins> sobre el canon del mes.</p></article><article class="card high"><header><span class="badge">Revisar</span><span class=kind>Modificada</span><h2>Cláusula cuarta DURACIÓN</h2></header><ul><li>Tema nuevo: renovación automática</li></ul><p class="text">CUARTA: DURACIÓN. El contrato tendrá una duración de doce (12) meses contados desde el 1 de febrero de <del>2026.</del><ins>2026 y se renovará automáticamente por períodos iguales si ninguna parte avisa lo contrario.</ins></p></article><article class="card high"><header><span class="badge">Revisar</span><span class=kind>Eliminada</span><h2>Cláusula quinta DEPÓSITO</h2></header><ul><li>Monto: B/. 1,500</li></ul><p class="text">QUINTA: DEPÓSITO. EL ARRENDATARIO entrega un depósito de garantía de B/. 1,500.00, que se devolverá al terminar el contrato.</p></article><article class="card high"><header><span class="badge">Revisar</span><span class=kind>Modificada</span><h2>Cláusula sexta REPARACIONES</h2></header><ul><li>Deberes cambiaron de parte: EL ARRENDADOR deberá → EL ARRENDATARIO deberá</li></ul><p class="text"><del>SÉPTIMA:</del><ins>SEXTA:</ins> REPARACIONES. EL <del>ARRENDADOR</del><ins>ARRENDATARIO</ins> deberá hacer las reparaciones mayores del local.</p></article><article class="card high"><header><span class="badge">Revisar</span><span class=kind>Modificada</span><h2>Cláusula séptima TERMINACIÓN</h2></header><ul><li>Plazo: 60 días → 30 días</li></ul><p class="text"><del>OCTAVA:</del><ins>SÉPTIMA:</ins> TERMINACIÓN. Cualquiera de las partes podrá dar por terminado el contrato con aviso escrito de <del>sesenta</del><ins>treinta</ins> <del>(60)</del><ins>(30)</ins> días.</p></article><article class="card high"><header><span class="badge">Revisar</span><span class=kind>Nueva</span><h2>Cláusula octava PENALIDAD</h2></header><ul><li>Tema: penalidad o multa</li></ul><p class="text">OCTAVA: PENALIDAD. Si EL ARRENDATARIO termina antes de tiempo pagará una multa equivalente a tres meses de canon.</p></article><article class="card low"><header><span class="badge">Menor</span><span class=kind>Modificada</span><h2>Cláusula primera OBJETO</h2></header><ul><li>Cambió la redacción, sin cambios en montos, fechas, plazos ni deberes</li></ul><p class="text">PRIMERA: OBJETO. EL ARRENDADOR da en arrendamiento a EL ARRENDATARIO el local comercial No. 4, <del>ubicado</del><ins>situado</ins> en Calle 50, ciudad de Panamá.</p></article><article class="card low"><header><span class="badge">Menor</span><span class=kind>Renumerada</span><h2>Cláusula quinta SUBARRIENDO</h2></header><ul><li>Número sexta → quinta</li></ul><p class="text">QUINTA: SUBARRIENDO. EL ARRENDATARIO no podrá subarrendar ni ceder el local sin permiso escrito de EL ARRENDADOR.</p></article>
+<h1>7 cláusulas por revisar, y 2 cambios más</h1>
+<p class=muted>Qué cambió de lease_v1.txt a lease_v2.txt.
+Comparado el 27/12/2026.</p>
+<p class=key>Así se ve lo que
+<del>se quitó</del> y lo que <ins>se agregó</ins>. Al lado va por qué importa.</p>
+<div class=paper><article class="clause high"><div class="margin"><strong>Revisar</strong><ul><li>Monto: B/. 1,500 → B/. 1,650 (+10%)</li><li>El monto en letras (1,500) no coincide con el número (1,650.00)</li></ul></div><div class="body"><h2>Cláusula segunda CANON: modificada</h2><p class="text">SEGUNDA: CANON. EL ARRENDATARIO deberá pagar MIL QUINIENTOS BALBOAS CON 00/100 (B/. <del>1,500.00)</del><ins>1,650.00)</ins> mensuales, dentro de los primeros cinco (5) días de cada mes.</p></div></article><article class="clause high"><div class="margin"><strong>Revisar</strong><ul><li>Porcentaje: 5% → 10% (+100%)</li></ul></div><div class="body"><h2>Cláusula tercera RECARGO: modificada</h2><p class="text">TERCERA: RECARGO. Todo atraso en el pago causará un recargo del <del>5%</del><ins>10%</ins> sobre el canon del mes.</p></div></article><article class="clause high"><div class="margin"><strong>Revisar</strong><ul><li>Tema nuevo: renovación automática</li></ul></div><div class="body"><h2>Cláusula cuarta DURACIÓN: modificada</h2><p class="text">CUARTA: DURACIÓN. El contrato tendrá una duración de doce (12) meses contados desde el 1 de febrero de <del>2026.</del><ins>2026 y se renovará automáticamente por períodos iguales si ninguna parte avisa lo contrario.</ins></p></div></article><article class="clause high gone"><div class="margin"><strong>Revisar</strong><ul><li>Monto: B/. 1,500</li></ul></div><div class="body"><h2>Cláusula quinta DEPÓSITO: eliminada</h2><p class="text">QUINTA: DEPÓSITO. EL ARRENDATARIO entrega un depósito de garantía de B/. 1,500.00, que se devolverá al terminar el contrato.</p></div></article><article class="clause high"><div class="margin"><strong>Revisar</strong><ul><li>Deberes cambiaron de parte: EL ARRENDADOR deberá → EL ARRENDATARIO deberá</li></ul></div><div class="body"><h2>Cláusula sexta REPARACIONES: modificada</h2><p class="text"><del>SÉPTIMA:</del><ins>SEXTA:</ins> REPARACIONES. EL <del>ARRENDADOR</del><ins>ARRENDATARIO</ins> deberá hacer las reparaciones mayores del local.</p></div></article><article class="clause high"><div class="margin"><strong>Revisar</strong><ul><li>Plazo: 60 días → 30 días</li></ul></div><div class="body"><h2>Cláusula séptima TERMINACIÓN: modificada</h2><p class="text"><del>OCTAVA:</del><ins>SÉPTIMA:</ins> TERMINACIÓN. Cualquiera de las partes podrá dar por terminado el contrato con aviso escrito de <del>sesenta</del><ins>treinta</ins> <del>(60)</del><ins>(30)</ins> días.</p></div></article><article class="clause high fresh"><div class="margin"><strong>Revisar</strong><ul><li>Tema: penalidad o multa</li></ul></div><div class="body"><h2>Cláusula octava PENALIDAD: nueva</h2><p class="text">OCTAVA: PENALIDAD. Si EL ARRENDATARIO termina antes de tiempo pagará una multa equivalente a tres meses de canon.</p></div></article><article class="clause low"><div class="margin"><strong>Menor</strong><ul><li>Cambió la redacción, sin cambios en montos, fechas, plazos ni deberes</li></ul></div><div class="body"><h2>Cláusula primera OBJETO: modificada</h2><p class="text">PRIMERA: OBJETO. EL ARRENDADOR da en arrendamiento a EL ARRENDATARIO el local comercial No. 4, <del>ubicado</del><ins>situado</ins> en Calle 50, ciudad de Panamá.</p></div></article><article class="clause low"><div class="margin"><strong>Menor</strong><ul><li>Número sexta → quinta</li></ul></div><div class="body"><h2>Cláusula quinta SUBARRIENDO: renumerada</h2><p class="text">QUINTA: SUBARRIENDO. EL ARRENDATARIO no podrá subarrendar ni ceder el local sin permiso escrito de EL ARRENDADOR.</p></div></article></div>
 <footer>Herramienta de apoyo. No es asesoría legal: lee siempre las dos versiones completas.</footer></main></body></html>
