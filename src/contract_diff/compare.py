@@ -23,6 +23,7 @@ MODAL_NAMES = {"must": "obligación (deberá)", "may": "permiso (podrá)", "must
 VERB = {"must": "deberá", "may": "podrá", "must_not": "no podrá"}
 UNIT_NAMES = {"days": "días", "weeks": "semanas", "months": "meses", "years": "años", "hours": "horas"}
 RANK = {"high": 0, "medium": 1, "low": 2}
+KINDS_WITH_TEXT = {"modified", "added", "removed", "inconsistent"}
 
 
 @dataclass

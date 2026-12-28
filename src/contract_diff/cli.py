@@ -8,8 +8,26 @@ from .extract import read_text
 from .report import markdown, page
 
 
+def serve(folder: str) -> int:
+    try:
+        from .server import home, mcp
+    except ModuleNotFoundError:
+        print('the server needs one more package: pip install "contract-diff[mcp]"', file=sys.stderr)
+        return 2
+    home[0] = Path(folder)
+    mcp.run()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="contract-diff", description="Compare two versions of a contract.")
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["serve"]:
+        return serve(argv[1] if len(argv) > 1 else ".")
+    p = argparse.ArgumentParser(
+        prog="contract-diff",
+        description="Compare two versions of a contract.",
+        epilog="contract-diff serve FOLDER answers the same questions to an assistant over MCP.",
+    )
     p.add_argument("old", help="previous version (.pdf, .docx, .txt)")
     p.add_argument("new", help="new version")
     p.add_argument("-o", "--out", help="write an HTML (.html), Markdown (.md) or JSON (.json) report")

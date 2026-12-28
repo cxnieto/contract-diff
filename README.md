@@ -13,6 +13,19 @@ contract-diff old.pdf new.docx -o changes.html
 
 Reads `.pdf`, `.docx` and `.txt`. With `pip install -e ".[scans]"` it also reads scans and photos, through [legible](https://github.com/cxnieto/legible): what came back signed can be compared with what was sent. Writes HTML, Markdown or JSON. `--fail-on high` exits with 1 if anything needs review, so it can guard a folder of templates in CI.
 
+### From an assistant
+
+`contract-diff serve` answers over MCP, so you can ask Claude Code or any other client "what changed in the lease, and what should I ask the landlord?":
+
+```
+pip install -e ".[mcp]"
+claude mcp add contracts -- contract-diff serve path/to/contracts
+```
+
+The rules find the changes and the assistant explains them, not the other way around. It can only read contracts inside that folder, and the only thing it writes is the report, always in a new file.
+
+What it reads goes to the model of your assistant. If the contract can't leave your computer, use the command alone.
+
 ## What it flags
 
 | Level | When |

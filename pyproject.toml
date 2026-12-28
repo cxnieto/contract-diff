@@ -13,7 +13,8 @@ dependencies = ["pypdf>=4", "python-docx>=1.1"]
 
 [project.optional-dependencies]
 scans = ["legible @ git+https://github.com/cxnieto/legible"]
-dev = ["pytest>=8", "ruff>=0.6", "pillow>=11"]
+mcp = ["mcp>=2.3,<3"]
+dev = ["pytest>=8", "ruff>=0.6", "pillow>=11", "anyio>=4", "mcp>=2.3,<3"]
 
 [project.scripts]
 contract-diff = "contract_diff.cli:main"
