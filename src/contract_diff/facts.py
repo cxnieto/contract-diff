@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 
 from .clauses import normalize
+from .numwords import NUMBER, in_digits, to_number
 
 MONTHS = {
     "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8,
@@ -18,13 +19,12 @@ UNITS = {
     "ano": "years", "anos": "years", "year": "years", "years": "years",
     "hora": "hours", "horas": "hours", "hour": "hours", "hours": "hours",
 }  # fmt: skip
-NUMBER = r"\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?"
 MONEY = re.compile(rf"(?:b/\.?|usd|us\$|\$|balboas?)\s*({NUMBER})|({NUMBER})\s*(?:balboas|dolares|usd)\b")
 PERCENT = re.compile(rf"({NUMBER})\s*(?:%|por ciento|percent)")
 DATE_NUM = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 DATE_ES = re.compile(r"\b(\d{1,2}) de (\w+) (?:de|del) (\d{4})\b")
 DATE_EN = re.compile(r"\b(\w+) (\d{1,2}), (\d{4})\b")
-DURATION = re.compile(r"(?:\(|\b)(\d{1,4})\)?\s*(?:dias? (?:habiles|calendario|naturales) |business |calendar )?(\w+)")
+DURATION = re.compile(r"\b(\d{1,4})\)?\s*(business |working )?(?:calendar )?([a-z]+)\b(?: (habiles|laborables))?")
 MODALS = {
     "must": (
         "debera",
@@ -92,15 +92,6 @@ class Facts:
     duties: tuple[tuple[str, str], ...] = ()
 
 
-def to_number(raw: str) -> float:
-    """'1,500.00', '1.500,00', '1500' and '30' all become numbers."""
-    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?", raw):
-        return float(raw.replace(".", "").replace(",", "."))
-    if re.fullmatch(r"\d+,\d{1,2}", raw):
-        return float(raw.replace(",", "."))
-    return float(raw.replace(",", ""))
-
-
 def _dates(text: str) -> list[str]:
     found = [f"{y}-{int(m):02d}-{int(d):02d}" for d, m, y in DATE_NUM.findall(text)]
     found += [f"{y}-{MONTHS[m]:02d}-{int(d):02d}" for d, m, y in DATE_ES.findall(text) if m in MONTHS]
@@ -130,12 +121,16 @@ def duties(raw_text: str) -> list[tuple[str, str]]:
 
 
 def extract(raw_text: str) -> Facts:
-    text = normalize(raw_text)
+    text = in_digits(normalize(raw_text))
     money = [to_number(a or b) for a, b in MONEY.findall(text)]
     without_money = MONEY.sub(" ", text)
     percents = [to_number(n) for n in PERCENT.findall(without_money)]
     no_dates = DATE_NUM.sub(" ", DATE_ES.sub(" ", DATE_EN.sub(" ", without_money)))
-    durations = [(int(n), UNITS[u]) for n, u in DURATION.findall(no_dates) if u in UNITS]
+    durations = [
+        (int(n), "business_days" if UNITS[unit] == "days" and (before or after) else UNITS[unit])
+        for n, before, unit, after in DURATION.findall(no_dates)
+        if unit in UNITS
+    ]
     return Facts(
         money=tuple(sorted(money)),
         percents=tuple(sorted(percents)),

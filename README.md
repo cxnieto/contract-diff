@@ -40,7 +40,7 @@ Every change shows the clause before and after with the exact words struck out a
 
 1. **Split** each version into clauses by its own headings: `CLÁUSULA QUINTA`, `SÉPTIMA:`, `Artículo 5`, `5.2`, `Section 3`. With no headings it falls back to paragraphs.
 2. **Pair** clauses: identical text first, then same title, then the most similar text (word-level similarity above 0.45). What is left over was added or removed. Pairs that left the longest run in the original order were moved.
-3. **Extract facts** from each clause with rules: amounts (`B/. 1,500.00`, `1.500,00`, `$2,000`), percentages, dates in three formats, deadlines (`treinta (30) días hábiles`), duties (`deberá`, `podrá`, `no podrá`, `shall`), the party in capitals that holds each duty, negations and topics.
+3. **Extract facts** from each clause with rules: amounts (`B/. 1,500.00`, `1.500,00`, `$2,000`), percentages, dates in three formats, deadlines (`treinta (30) días hábiles`, and business days are not the same as calendar days), duties (`deberá`, `podrá`, `no podrá`, `shall`), the party in capitals that holds each duty, negations and topics. A number written only in words, `treinta días` or `dos mil balboas`, counts like its digits.
 4. **Check** amounts written in words against the digits beside them: `MIL SEISCIENTOS BALBOAS (B/. 1,500.00)` is flagged even if nothing else changed.
 5. **Summarize (optional).** `--summary` asks a local model through Ollama for 3 to 6 plain bullets. Each bullet must name a clause that changed and may only use numbers that appear in that clause. Lines that fail are dropped, not shown.
 
@@ -56,6 +56,8 @@ No step needs a network or a model. The summary is the only part that uses one, 
 | Changes flagged for review that were only noise | 0 |
 
 This set was written by me with the same rules in mind, so a perfect score says the rules do what I meant, not that they cover real contracts. Its first run caught 84 of 120: accented headings such as `SÉPTIMA` were not recognized and swallowed the next clause.
+
+A perfect score hid real gaps. The set only had numbers in digits, so a deadline that went from `treinta días` to `diez días` was reported as a change of wording. A change from business days to calendar days, a repeated amount of which only one changed, and text inserted with the tracked changes of Word were missed too. All four are fixed and have a test.
 
 **The same test on paper** (`evals/scans.py`): 40 pairs in which the new version is printed and scanned, a little crooked and blurry.
 
@@ -79,6 +81,7 @@ The small model mostly put the right change under the wrong clause: the rent inc
 
 ## Limits
 
+- A Word file with tracked changes is read as if they were accepted, and the program says so. Clause numbers that Word generates by itself are not in the text, so those clauses are paired by title and content.
 - Rules, not understanding. "Within a reasonable time" replacing "within 30 days" shows up as a removed deadline, but the tool cannot say whether the new text is better or worse for you.
 - It does not say which side a change favors. That depends on who you are.
 - A scan can have a number read wrong. The program warns about it, and refuses a scan that it reads badly, but compare the amounts with the paper.

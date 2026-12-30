@@ -2,6 +2,7 @@
 
 import difflib
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 from .clauses import HEADING, Clause, normalize, split_clauses, strip_accents
@@ -21,7 +22,14 @@ TOPIC_NAMES = {
 }
 MODAL_NAMES = {"must": "obligación (deberá)", "may": "permiso (podrá)", "must_not": "prohibición (no podrá)"}
 VERB = {"must": "deberá", "may": "podrá", "must_not": "no podrá"}
-UNIT_NAMES = {"days": "días", "weeks": "semanas", "months": "meses", "years": "años", "hours": "horas"}
+UNIT_NAMES = {
+    "days": "días",
+    "business_days": "días hábiles",
+    "weeks": "semanas",
+    "months": "meses",
+    "years": "años",
+    "hours": "horas",
+}
 RANK = {"high": 0, "medium": 1, "low": 2}
 KINDS_WITH_TEXT = {"modified", "added", "removed", "inconsistent"}
 
@@ -112,8 +120,8 @@ def _fmt(v: float) -> str:
 def _list_change(name: str, a: tuple, b: tuple, fmt) -> list[str]:
     if a == b:
         return []
-    gone = [x for x in a if x not in b]
-    came = [x for x in b if x not in a]
+    gone = list((Counter(a) - Counter(b)).elements())
+    came = list((Counter(b) - Counter(a)).elements())
     if len(gone) == 1 and len(came) == 1:
         note = f"{name}: {fmt(gone[0])} → {fmt(came[0])}"
         if isinstance(gone[0], float) and gone[0]:

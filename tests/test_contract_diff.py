@@ -146,3 +146,48 @@ def test_a_blank_scan_is_not_compared(tmp_path):
     Image.new("RGB", (800, 900), "white").save(tmp_path / "scan.png")
     with pytest.raises(ValueError, match="can't be read"):
         read_text(tmp_path / "scan.png")
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "note"),
+    [
+        ("Avisará con treinta días de anticipación.", "Avisará con diez días de anticipación.", "30 días → 10 días"),
+        ("Pagará dos mil balboas al mes.", "Pagará tres mil quinientos balboas al mes.", "B/. 2,000 → B/. 3,500"),
+        ("Un recargo del diez por ciento.", "Un recargo del quince por ciento.", "10% → 15%"),
+        ("Notice of thirty days is due.", "Notice of forty-five days is due.", "30 días → 45 días"),
+        ("Pagará en 30 días hábiles siguientes.", "Pagará en 30 días calendario siguientes.", "30 días hábiles → 30"),
+    ],
+)
+def test_numbers_in_words_and_business_days(before, after, note):
+    changes = compare(f"PRIMERA: AVISO. {before}", f"PRIMERA: AVISO. {after}")
+    assert changes[0].severity == "high" and note in " ".join(changes[0].notes)
+
+
+def test_words_next_to_their_digits_count_once():
+    text = "Pagará mil quinientos balboas (B/. 1,500.00) en treinta (30) días, más el diez por ciento (10%)."
+    facts = extract(text)
+    assert (facts.money, facts.durations, facts.percents) == ((1500.0,), ((30, "days"),), (10.0,))
+
+
+def test_a_repeated_amount_that_changes_is_seen():
+    changes = compare(
+        "PRIMERA: PAGO. Pagará B/. 500.00 al firmar y B/. 500.00 al entregar.",
+        "PRIMERA: PAGO. Pagará B/. 500.00 al firmar y B/. 900.00 al entregar.",
+    )
+    assert "B/. 500 → B/. 900" in changes[0].notes[0]
+
+
+def test_docx_with_tracked_changes_and_a_table(tmp_path, capsys):
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+
+    doc = Document()
+    p = doc.add_paragraph("El canon es de ")
+    p._p.append(parse_xml(f"<w:del {nsdecls('w')}><w:r><w:delText>B/. 500.00</w:delText></w:r></w:del>"))
+    p._p.append(parse_xml(f"<w:ins {nsdecls('w')}><w:r><w:t>B/. 900.00</w:t></w:r></w:ins>"))
+    table = doc.add_table(1, 2)
+    table.cell(0, 0).merge(table.cell(0, 1)).text = "Depósito: B/. 300.00"
+    doc.add_paragraph("Fin")
+    doc.save(tmp_path / "c.docx")
+    assert read_text(tmp_path / "c.docx").splitlines() == ["El canon es de B/. 900.00", "Depósito: B/. 300.00", "Fin"]
+    assert "tracked changes" in capsys.readouterr().err
